@@ -29,7 +29,9 @@ jobs:
           cache: npm
           cache-dependency-path: website/package-lock.json
       - run: npm ci
-      - run: npx vite build --base=/smart-notice-tracker/
+      - env:
+          VITE_API_BASE_URL: https://snt-api.onrender.com/api/v1
+        run: npx vite build --base=/smart-notice-tracker/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: website/dist
