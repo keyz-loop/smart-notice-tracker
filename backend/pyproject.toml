@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smart-notice-tracker-backend"
+version = "1.0.0"
+description = "Backend API, monitoring engine, PDF/OCR pipeline, AI layer, and notification service for Smart Notice Tracker."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "sqlalchemy>=2.0.35",
+    "alembic>=1.14.0",
+    "httpx>=0.27.2",
+    "beautifulsoup4>=4.12.3",
+    "lxml>=5.3.0",
+    "feedparser>=6.0.11",
+    "pypdf>=5.1.0",
+    "pillow>=11.0.0",
+    "pytesseract>=0.3.13",
+    "python-dateutil>=2.9.0",
+    "python-multipart>=0.0.12",
+    "redis>=5.2.0",
+    "psycopg[binary]>=3.2.3",
+    "qrcode>=8.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.8.0",
+    "reportlab>=4.2.5",
+]
+browser = [
+    "playwright>=1.49.0",
+]
+push = [
+    "google-auth>=2.36.0",
+    "requests>=2.32.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

@@ -1,0 +1,27 @@
+name: Web CI (Admin & Landing Website)
+
+on:
+  push:
+    branches: [main]
+    paths: ["admin/**", "website/**", ".github/workflows/web-ci.yml"]
+  pull_request:
+    paths: ["admin/**", "website/**"]
+
+jobs:
+  build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build Admin Dashboard
+        working-directory: admin
+        run: |
+          npm ci
+          npm run build
+      - name: Build Public Landing Website
+        working-directory: website
+        run: |
+          npm ci
+          npm run build

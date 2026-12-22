@@ -1,0 +1,50 @@
+name: Flutter Android APK & AAB Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: "Production API base URL (e.g. https://api.example.com/api/v1)"
+        required: true
+        default: "http://10.0.2.2:8000/api/v1"
+  push:
+    branches: [main]
+    paths: ["mobile/**", ".github/workflows/flutter-android-ci.yml"]
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.27.1"
+          channel: "stable"
+      - name: Install packages & run checks
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+      - name: Build release APK
+        run: |
+          flutter build apk --release --dart-define=API_BASE_URL=${{ inputs.api_base_url || 'http://10.0.2.2:8000/api/v1' }}
+      - name: Build release AAB (Google Play package)
+        run: |
+          flutter build appbundle --release --dart-define=API_BASE_URL=${{ inputs.api_base_url || 'http://10.0.2.2:8000/api/v1' }}
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: smart-notice-tracker-apk
+          path: mobile/build/app/outputs/flutter-apk/app-release.apk
+      - name: Upload AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: smart-notice-tracker-aab
+          path: mobile/build/app/outputs/bundle/release/app-release.aab

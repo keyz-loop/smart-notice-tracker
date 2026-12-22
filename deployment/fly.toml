@@ -1,0 +1,23 @@
+app = "smart-notice-tracker-api"
+primary_region = "bom"
+
+[build]
+  dockerfile = "../backend/Dockerfile"
+
+[env]
+  APP_ENV = "production"
+  APP_DEBUG = "false"
+  AI_PROVIDER = "disabled"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "off"
+  min_machines_running = 1
+
+[[http_service.checks]]
+  grace_period = "15s"
+  interval = "30s"
+  method = "GET"
+  path = "/health"
+  timeout = "5s"
