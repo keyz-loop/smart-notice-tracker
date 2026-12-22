@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     # Redis & Worker
     redis_url: str = "redis://localhost:6379/0"
     worker_mode: str = "local_scheduler"  # local_scheduler | redis_worker | manual
+    embedded_scheduler: bool = False  # Opt-in for free single-service deployments without separate worker
+    embedded_scheduler_interval_seconds: int = 120
     worker_concurrency: int = 4
     default_check_interval_minutes: int = 120
     min_check_interval_minutes: int = 30

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+import logging
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 
@@ -22,6 +24,24 @@ from app.api import (
 from app.config import get_settings
 from app.database.seed_sources import seed_catalog_sources
 from app.database.session import get_session_factory, init_db
+from app.monitoring.engine import enqueue_or_run_due_sources
+from app.notifications.service import dispatch_due_deadline_reminders
+
+logger = logging.getLogger("snt.api")
+
+
+async def _embedded_scheduler_loop(interval_seconds: int) -> None:
+    factory = get_session_factory()
+    while True:
+        try:
+            with factory() as db:
+                await enqueue_or_run_due_sources(db, limit=15)
+                await dispatch_due_deadline_reminders(db)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            logger.warning("Embedded scheduler cycle failed: %s", exc)
+        await asyncio.sleep(max(interval_seconds, 30))
 
 
 @asynccontextmanager
@@ -30,7 +50,25 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
     factory = get_session_factory()
     with factory() as db:
         seed_catalog_sources(db)
-    yield
+    settings = get_settings()
+    task: asyncio.Task[None] | None = None
+    if settings.embedded_scheduler:
+        logger.info(
+            "Starting embedded monitoring scheduler (interval=%ds)",
+            settings.embedded_scheduler_interval_seconds,
+        )
+        task = asyncio.create_task(
+            _embedded_scheduler_loop(settings.embedded_scheduler_interval_seconds)
+        )
+    try:
+        yield
+    finally:
+        if task is not None:
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
 
 
 def create_app() -> FastAPI:

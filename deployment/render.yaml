@@ -1,4 +1,5 @@
-# Render Blueprint for low-cost deployment (requires owner account authorization)
+# See root /render.yaml for the free-tier Blueprint auto-detected by Render.
+# This file keeps the production layout with a separate paid background worker.
 databases:
   - name: snt-postgres
     plan: free

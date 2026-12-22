@@ -14,7 +14,17 @@ _engine: Engine | None = None
 _SessionLocal: sessionmaker[Session] | None = None
 
 
+def normalize_database_url(database_url: str) -> str:
+    """Ensure Render/Railway postgres:// or postgresql:// URLs use psycopg3 driver."""
+    if database_url.startswith("postgres://"):
+        return "postgresql+psycopg://" + database_url[len("postgres://") :]
+    if database_url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + database_url[len("postgresql://") :]
+    return database_url
+
+
 def _build_engine(database_url: str) -> Engine:
+    database_url = normalize_database_url(database_url)
     connect_args: dict[str, Any] = {}
     engine_kwargs: dict[str, Any] = {"pool_pre_ping": True}
 
